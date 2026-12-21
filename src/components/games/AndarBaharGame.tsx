@@ -1,41 +1,89 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import LivePlayersBar from './LivePlayersBar';
+import Link from 'next/link';
+import VirtualCoinsNotice from '@/components/VirtualCoinsNotice';
 import { useGameTable } from '@/hooks/useGameTable';
-import { formatPkr } from '@/lib/bot-lobby';
+import { formatCoins } from '@/lib/coins';
 
 const CHOICES = ['andar', 'bahar'];
 
 export default function AndarBaharGame() {
   const choices = useMemo(() => CHOICES, []);
-  const { players, walletPkr, resetTable, applyRoundResult } = useGameTable('andar-bahar', choices);
-  const [betPkr, setBetPkr] = useState(500);
-  const [msg, setMsg] = useState<string | null>(null);
+  const { walletPkr: coins, applyRoundResult } = useGameTable('andar-bahar', choices);
 
-  function dealSide(pick: 'andar' | 'bahar') {
-    if (walletPkr < betPkr) return;
+  const [pick, setPick] = useState<'andar' | 'bahar'>('andar');
+  const [betCoins, setBetCoins] = useState<number>(500);
+  const [msg, setMsg] = useState<string>('Choose Andar or Bahar and deal');
+
+  function dealRound() {
+    if (coins < betCoins) {
+      setMsg('Not enough virtual coins. Refill in Wallet.');
+      return;
+    }
     const winner = Math.random() < 0.5 ? 'andar' : 'bahar';
-    const { payoutPkr } = applyRoundResult(betPkr, pick, winner, 1.95);
-    setMsg(`Matched on ${winner.toUpperCase()} · ${payoutPkr > 0 ? `+${formatPkr(payoutPkr)}` : `-${formatPkr(betPkr)}`}`);
+    const { payoutCoins } = applyRoundResult(betCoins, pick, winner, 1.95);
+    setMsg(
+      `Matched on ${winner.toUpperCase()} · ${
+        payoutCoins > 0 ? `+${formatCoins(payoutCoins)}` : `-${formatCoins(betCoins)}`
+      }`
+    );
   }
 
   return (
-    <div className="space-y-4 max-w-2xl mx-auto p-3 text-white">
-      <div className="flex items-center justify-between bg-[#14173a] border border-cyan-500/25 rounded-2xl p-3">
-        <h2 className="font-extrabold text-base">Andar Bahar</h2>
-        <span className="text-sm font-black text-amber-300">{formatPkr(walletPkr)}</span>
+    <div className="min-h-screen bg-[#120a2e] text-white p-4 flex flex-col justify-between max-w-2xl mx-auto">
+      <div className="flex items-center justify-between">
+        <h1 className="text-lg font-black text-amber-300">Andar Bahar</h1>
+        <Link href="/" className="text-xs font-bold text-amber-200 underline">
+          Lobby
+        </Link>
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <button type="button" onClick={() => dealSide('andar')} className="py-4 rounded-2xl bg-cyan-600 font-black text-sm">
-          🎴 ANDAR (1.95x)
-        </button>
-        <button type="button" onClick={() => dealSide('bahar')} className="py-4 rounded-2xl bg-blue-700 font-black text-sm">
-          🎴 BAHAR (1.95x)
+
+      <div className="my-6 bg-[#1e124a] border border-amber-400/40 rounded-2xl p-5 space-y-4 text-center">
+        <p className="text-sm font-bold text-amber-200">{msg}</p>
+
+        <div className="grid grid-cols-2 gap-3">
+          {(['andar', 'bahar'] as const).map((side) => (
+            <button
+              key={side}
+              type="button"
+              onClick={() => setPick(side)}
+              className={`py-4 rounded-xl font-black uppercase border-2 ${
+                pick === side
+                  ? 'bg-amber-400 text-slate-950 border-white'
+                  : 'bg-purple-950 text-purple-100 border-amber-400/30'
+              }`}
+            >
+              {side}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center justify-center gap-2">
+          {[100, 500, 1000, 2000].map((amt) => (
+            <button
+              key={amt}
+              type="button"
+              onClick={() => setBetCoins(amt)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-black ${
+                betCoins === amt ? 'bg-emerald-400 text-slate-950' : 'bg-white/10'
+              }`}
+            >
+              {amt}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={dealRound}
+          className="w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-black text-sm"
+        >
+          DEAL · {formatCoins(coins)}
         </button>
       </div>
-      {msg && <p className="text-center text-xs font-bold text-amber-300">{msg}</p>}
-      <LivePlayersBar players={players} onShuffle={resetTable} />
+
+      <VirtualCoinsNotice className="text-center" />
     </div>
   );
 }
