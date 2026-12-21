@@ -16,13 +16,12 @@ import {
 } from 'lucide-react';
 import VirtualCoinsNotice from '@/components/VirtualCoinsNotice';
 import { ALL_GAMES } from '@/lib/games-data';
-import { formatCoins } from '@/lib/coins';
+import { DEFAULT_COINS_BALANCE, formatCoins } from '@/lib/coins';
 import { loadSessionUser } from '@/lib/session';
 
 type PopupStep = 'none' | 'bulletin' | 'bind' | 'starter';
 
 const POPUP_SKIP_KEY = 'uluck_hide_popups_day';
-const LOBBY_ART_SRC = '/u-luck-lobby-concept.png';
 
 export default function UluckFlowShell() {
   const user = useMemo(() => loadSessionUser(), []);
@@ -78,20 +77,15 @@ export default function UluckFlowShell() {
 
   if (phase === 'splash') {
     return (
-      <div className="h-[100dvh] w-full relative overflow-hidden bg-gradient-to-b from-sky-400 via-rose-400 to-purple-950 flex flex-col items-center justify-end p-6 text-white">
-        <img
-          src={LOBBY_ART_SRC}
-          alt="U Luck Lobby Artwork"
-          className="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none"
-        />
-        <div className="relative z-10 mb-auto mt-6 bg-purple-950/85 border-2 border-amber-300 rounded-2xl px-6 py-3 shadow-2xl">
-          <p className="text-2xl font-black tracking-wide text-amber-300">U LUCK</p>
-          <p className="text-[11px] text-purple-100 text-center">Free Social Lounge</p>
+      <div className="h-[100dvh] w-full relative overflow-hidden bg-gradient-to-b from-purple-700 via-fuchsia-900 to-[#0d0720] flex flex-col items-center justify-between p-6 text-white select-none">
+        <div className="mt-6 bg-purple-950/90 border-2 border-amber-300 rounded-2xl px-7 py-4 shadow-2xl text-center">
+          <p className="text-3xl font-black tracking-wider text-amber-300">U LUCK</p>
+          <p className="text-xs text-purple-100 mt-0.5">Free Social Gaming Lounge</p>
         </div>
 
         <div className="w-full max-w-xl space-y-2 z-10">
-          <p className="text-center text-xs text-white/95 drop-shadow">
-            If this is your first visit, loading assets may take a moment.
+          <p className="text-center text-xs text-purple-100">
+            Loading U Luck lobby assets...
           </p>
           <div className="w-full h-5 rounded-full bg-black/55 border-2 border-amber-300 p-0.5 overflow-hidden">
             <div
@@ -100,20 +94,14 @@ export default function UluckFlowShell() {
             />
           </div>
           <p className="text-center text-xs font-black text-amber-200">{progress}%</p>
+          <VirtualCoinsNotice className="text-center" />
         </div>
       </div>
     );
   }
 
   return (
-    <div
-      className="h-[100dvh] w-full relative bg-[#19113d] text-white flex flex-col justify-between overflow-hidden select-none"
-      style={{
-        backgroundImage: `linear-gradient(180deg, rgba(16,10,38,0.72) 0%, rgba(16,10,38,0.55) 50%, rgba(11,7,30,0.88) 100%), url('${LOBBY_ART_SRC}')`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}
-    >
+    <div className="h-[100dvh] w-full relative bg-[radial-gradient(circle_at_top,#4c1d95_0%,#221054_52%,#0c071f_100%)] text-white flex flex-col justify-between overflow-hidden select-none">
       {/* Top Bar */}
       <header className="flex items-center justify-between gap-2 px-3 py-1.5 bg-black/65 backdrop-blur-sm border-b border-amber-400/35 shrink-0 z-10">
         <Link href="/settings" className="flex items-center gap-2 shrink-0">
@@ -128,7 +116,7 @@ export default function UluckFlowShell() {
 
         <div className="flex items-center gap-2 bg-purple-950/90 border border-amber-400/45 rounded-full pl-3 pr-1 py-0.5">
           <span className="text-xs font-black text-amber-300">
-            {formatCoins(user?.balanceCoins ?? 25000)}
+            {formatCoins(user?.balanceCoins ?? DEFAULT_COINS_BALANCE)}
           </span>
           <Link
             href="/wallet"
@@ -159,7 +147,7 @@ export default function UluckFlowShell() {
       {/* Main Landscape Content */}
       <main className="flex-1 min-h-0 flex items-stretch gap-2.5 px-2.5 py-2 overflow-hidden z-10">
         {/* Left Category Rail */}
-        <aside className="flex flex-col justify-around items-center w-14 bg-purple-950/75 backdrop-blur-sm border border-amber-400/30 rounded-2xl py-1 shrink-0">
+        <aside className="flex flex-col justify-around items-center w-14 bg-purple-950/80 border border-amber-400/30 rounded-2xl py-1 shrink-0">
           {(
             [
               ['home', 'Home'],
@@ -228,7 +216,7 @@ export default function UluckFlowShell() {
       </main>
 
       {/* Bottom Dock */}
-      <footer className="flex items-center justify-between gap-2 px-3 py-1.5 bg-gradient-to-r from-emerald-950/90 via-purple-950/90 to-emerald-950/90 border-t border-amber-400/35 shrink-0 z-10">
+      <footer className="flex items-center justify-between gap-2 px-3 py-1.5 bg-gradient-to-r from-purple-950/95 via-indigo-950/95 to-purple-950/95 border-t border-amber-400/35 shrink-0 z-10">
         <div className="flex items-center gap-3 text-[10px] font-bold text-purple-100">
           <Link href="/events" className="flex items-center gap-1 hover:text-amber-300">
             <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Events
