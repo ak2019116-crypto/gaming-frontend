@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Teen Patti Practice — Free Social Table</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main id="app" class="app-shell">
+    <section id="splash-screen" class="screen splash-screen active" aria-label="Loading Teen Patti Practice">
+      <div class="splash-card">
+        <div class="logo-wrap" aria-hidden="true">
+          <!-- Original SVG Emblem -->
+          <svg class="brand-logo" viewBox="0 0 140 140" width="128" height="128" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="goldGrad" x1="16" y1="12" x2="124" y2="128" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFF0A8" />
+                <stop offset="50%" stop-color="#F5B935" />
+                <stop offset="100%" stop-color="#B8730E" />
+              </linearGradient>
+              <linearGradient id="cardGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#35156A" />
+                <stop offset="100%" stop-color="#170933" />
+              </linearGradient>
+            </defs>
+            <circle cx="70" cy="70" r="62" fill="url(#cardGrad)" stroke="url(#goldGrad)" stroke-width="4" />
+            <rect x="37" y="34" width="42" height="62" rx="7" transform="rotate(-11 37 34)" fill="#F9F4FF" stroke="url(#goldGrad)" stroke-width="2.5" />
+            <rect x="62" y="34" width="42" height="62" rx="7" transform="rotate(11 62 34)" fill="#F9F4FF" stroke="url(#goldGrad)" stroke-width="2.5" />
+            <rect x="49" y="30" width="42" height="64" rx="7" fill="#FFFFFF" stroke="url(#goldGrad)" stroke-width="3" />
+            <path d="M70 46L81 62L70 78L59 62L70 46Z" fill="#7C2AE8" />
+            <path d="M46 105L53 92L64 100L70 88L76 100L87 92L94 105H46Z" fill="url(#goldGrad)" />
+          </svg>
+        </div>
+
+        <h1 class="brand-title">TEEN PATTI</h1>
+        <p class="brand-subtitle">Free Practice Table · For Fun Only</p>
+
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="splash-progress-bar">
+          <div id="splash-progress-fill" class="progress-fill"></div>
+        </div>
+        <p id="splash-status" class="splash-status">Preparing cards... 0%</p>
+      </div>
+    </section>
+
+    <!-- Placeholder for Step 2 -->
+    <section id="login-screen" class="screen" aria-label="Guest Login" hidden>
+      <div class="placeholder-card">
+        <h2>Guest Login Ready</h2>
+        <p>Step 1 complete. Reply <strong>next</strong> to build Guest Login.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
