@@ -1,53 +1,90 @@
 'use client';
 
-import { useState } from 'react';
-import { apiWalletRequest } from '@/lib/worker-api';
-import { loadSessionUser } from '@/lib/session';
-import { formatPkr } from '@/lib/bot-lobby';
+import { useMemo, useState } from 'react';
+import Link from 'next/link';
+import VirtualCoinsNotice from '@/components/VirtualCoinsNotice';
+import {
+  DEFAULT_COINS_BALANCE,
+  formatCoins,
+  LOW_COINS_THRESHOLD,
+} from '@/lib/coins';
+import { loadSessionUser, saveSessionUser } from '@/lib/session';
 
 export default function WalletPage() {
-  const user = loadSessionUser();
-  const [amount, setAmount] = useState(5000);
-  const [note, setNote] = useState('Demo PKR top-up request');
-  const [status, setStatus] = useState('');
+  const initialUser = useMemo(() => loadSessionUser(), []);
+  const [coins, setCoins] = useState<number>(
+    initialUser?.balanceCoins ?? DEFAULT_COINS_BALANCE
+  );
+  const [status, setStatus] = useState<string>('');
 
-  async function submitRequest(type: 'demo_add' | 'demo_withdraw') {
-    if (!user) {
-      setStatus('Pehle Settings/Login se session user save karein.');
-      return;
-    }
-    const res = await apiWalletRequest({ userId: user.id, type, amountPkr: amount, note });
-    setStatus(res.error ? res.error : `Request submitted (${res.tx?.status || 'pending'})`);
+  const userId = initialUser?.uid || initialUser?.id || '23647736';
+
+  function updateCoins(amount: number, label: string) {
+    const next = Math.max(0, Math.round(coins + amount));
+    setCoins(next);
+    saveSessionUser({
+      ...(initialUser || {}),
+      id: userId,
+      uid: userId,
+      balanceCoins: next,
+    });
+    setStatus(`${label}: +${formatCoins(amount)}`);
   }
 
   return (
-    <div className="min-h-screen bg-[#0b0e26] text-white p-4 pb-24 max-w-xl mx-auto space-y-4">
-      <h1 className="text-lg font-extrabold text-amber-300">Wallet (Demo PKR)</h1>
-      <div className="bg-[#15193f] border border-purple-500/25 rounded-2xl p-4">
-        <p className="text-xs text-slate-300">Current Balance</p>
-        <p className="text-2xl font-black text-amber-300">{formatPkr(user?.balancePkr ?? 25000)}</p>
+    <div className="min-h-screen bg-[#0d0924] text-white p-4 pb-24 max-w-xl mx-auto space-y-4">
+      <div className="flex items-center justify-between">
+        <h1 className="text-lg font-extrabold text-amber-300">
+          U Luck Virtual Wallet
+        </h1>
+        <Link href="/" className="text-xs font-bold text-amber-200 underline">
+          Back to Lobby
+        </Link>
       </div>
-      <div className="bg-[#15193f] border border-purple-500/25 rounded-2xl p-4 space-y-3">
-        <input
-          type="number"
-          value={amount}
-          onChange={(e) => setAmount(Number(e.target.value))}
-          className="w-full bg-black/30 border border-white/15 rounded-xl px-3 py-2 text-sm"
-        />
-        <input
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          className="w-full bg-black/30 border border-white/15 rounded-xl px-3 py-2 text-sm"
-        />
+
+      <div className="bg-[#18123b] border border-amber-400/35 rounded-2xl p-4 space-y-2">
+        <p className="text-xs text-purple-200">
+          {initialUser?.username || 'GuestPlayer'} · ID: {userId}
+        </p>
+        <p className="text-2xl font-black text-amber-300">
+          {formatCoins(coins)}
+        </p>
+        <VirtualCoinsNotice />
+      </div>
+
+      <div className="bg-[#18123b] border border-amber-400/35 rounded-2xl p-4 space-y-3">
+        <p className="text-xs text-purple-100">
+          Free virtual coin refills (no real money, no withdrawal).
+        </p>
+
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={() => submitRequest('demo_add')} className="py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs">
-            ADD DEMO PKR
+          <button
+            type="button"
+            onClick={() => updateCoins(1000, 'Daily Bonus')}
+            className="py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-xs"
+          >
+            CLAIM +1,000
           </button>
-          <button onClick={() => submitRequest('demo_withdraw')} className="py-2.5 rounded-xl bg-rose-600 font-black text-xs">
-            WITHDRAW DEMO
+
+          <button
+            type="button"
+            onClick={() =>
+              updateCoins(
+                coins < LOW_COINS_THRESHOLD ? 5000 : 2000,
+                coins < LOW_COINS_THRESHOLD
+                  ? 'Low-Balance Refill'
+                  : 'Free Refill'
+              )
+            }
+            className="py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs"
+          >
+            {coins < LOW_COINS_THRESHOLD ? 'REFILL +5,000' : 'REFILL +2,000'}
           </button>
         </div>
-        {status && <p className="text-xs text-amber-200 font-bold">{status}</p>}
+
+        {status && (
+          <p className="text-xs text-emerald-300 font-bold">{status}</p>
+        )}
       </div>
     </div>
   );
