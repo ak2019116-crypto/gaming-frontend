@@ -3,7 +3,8 @@
   "name": "gaming-frontend",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./out"
+    "directory": "./out",
+    "not_found_handling": "single-page-application"
   },
   "vars": {
     "NEXT_PUBLIC_WORKER_URL": "https://gaming-backend.ak20191116.workers.dev"
