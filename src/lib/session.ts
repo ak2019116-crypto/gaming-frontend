@@ -1,4 +1,5 @@
 export interface AuthUser {
+  id?: string;
   uid?: string;
   username?: string;
   email?: string;
@@ -18,9 +19,11 @@ export function loadSessionUser(): AuthUser | null {
     const parsed: AuthUser = raw ? JSON.parse(raw) : {};
     const savedCoinsRaw = window.localStorage.getItem(COINS_KEY);
     const savedCoins = savedCoinsRaw ? Number(savedCoinsRaw) : NaN;
+    const resolvedUid = parsed.uid || parsed.id || '23647736';
 
     return {
-      uid: parsed.uid || '23647736',
+      id: parsed.id || resolvedUid,
+      uid: resolvedUid,
       username: parsed.username || 'GuestPlayer',
       email: parsed.email || 'guest@uluck.local',
       avatar: parsed.avatar || '👑',
@@ -39,10 +42,12 @@ export function saveSessionUser(user: AuthUser): void {
 
   try {
     const existing = loadSessionUser() || {};
+    const resolvedUid = user.uid || user.id || existing.uid || existing.id || '23647736';
     const merged: AuthUser = {
       ...existing,
       ...user,
-      uid: user.uid || existing.uid || '23647736',
+      id: user.id || resolvedUid,
+      uid: resolvedUid,
       username: user.username || existing.username || 'GuestPlayer',
       email: user.email || existing.email || 'guest@uluck.local',
       avatar: user.avatar || existing.avatar || '👑',
