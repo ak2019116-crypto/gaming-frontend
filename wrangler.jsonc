@@ -2,7 +2,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "gaming-frontend",
   "compatibility_date": "2026-12-01",
-  "pages_build_output_dir": ".next",
+  "assets": {
+    "directory": "./out"
+  },
   "vars": {
     "NEXT_PUBLIC_WORKER_URL": "https://gaming-backend.ak20191116.workers.dev"
   }
