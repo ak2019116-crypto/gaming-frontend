@@ -1,6 +1,7 @@
 export interface AuthUser {
   uid?: string;
   username?: string;
+  email?: string;
   avatar?: string;
   balanceCoins?: number;
   referralCode?: string;
@@ -21,6 +22,7 @@ export function loadSessionUser(): AuthUser | null {
     return {
       uid: parsed.uid || '23647736',
       username: parsed.username || 'GuestPlayer',
+      email: parsed.email || 'guest@uluck.local',
       avatar: parsed.avatar || '👑',
       balanceCoins: Number.isFinite(savedCoins)
         ? savedCoins
@@ -42,12 +44,16 @@ export function saveSessionUser(user: AuthUser): void {
       ...user,
       uid: user.uid || existing.uid || '23647736',
       username: user.username || existing.username || 'GuestPlayer',
+      email: user.email || existing.email || 'guest@uluck.local',
       avatar: user.avatar || existing.avatar || '👑',
       referralCode: user.referralCode || existing.referralCode || 'ULUCK100',
     };
     window.localStorage.setItem(SESSION_KEY, JSON.stringify(merged));
     if (typeof merged.balanceCoins === 'number' && Number.isFinite(merged.balanceCoins)) {
-      window.localStorage.setItem(COINS_KEY, String(Math.max(0, Math.round(merged.balanceCoins))));
+      window.localStorage.setItem(
+        COINS_KEY,
+        String(Math.max(0, Math.round(merged.balanceCoins)))
+      );
     }
   } catch {
     // Ignore storage quota / privacy mode errors
