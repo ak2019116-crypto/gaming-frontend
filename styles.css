@@ -1,0 +1,106 @@
+:root {
+  --bg-deep: #120726;
+  --bg-mid: #281052;
+  --panel: rgba(34, 14, 70, 0.9);
+  --gold: #f5b935;
+  --gold-light: #fff0a8;
+  --text-main: #f8f4ff;
+  --text-muted: #c8b8eb;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100dvh;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: radial-gradient(circle at top, #3d187d 0%, var(--bg-mid) 52%, var(--bg-deep) 100%);
+  color: var(--text-main);
+  overflow-x: hidden;
+}
+
+.app-shell {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.screen {
+  width: 100%;
+  max-width: 460px;
+}
+
+.splash-card,
+.placeholder-card {
+  background: var(--panel);
+  border: 2px solid rgba(245, 185, 53, 0.55);
+  border-radius: 24px;
+  padding: 32px 24px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.logo-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.brand-logo {
+  filter: drop-shadow(0 8px 20px rgba(245, 185, 53, 0.28));
+  animation: logoPulse 1.8s ease-in-out infinite;
+}
+
+.brand-title {
+  font-size: clamp(1.75rem, 6vw, 2.3rem);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  background: linear-gradient(180deg, var(--gold-light), var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand-subtitle {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.progress-track {
+  margin: 24px auto 10px;
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(245, 185, 53, 0.35);
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  transition: width 120ms linear;
+}
+
+.splash-status {
+  font-size: 0.85rem;
+  color: var(--gold-light);
+  font-weight: 600;
+}
+
+@keyframes logoPulse {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.03);
+  }
+}
