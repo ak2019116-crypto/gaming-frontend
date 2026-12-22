@@ -1,25 +1,26 @@
 export interface GameItem {
   slug: string;
   title: string;
-  category: 'Card' | 'Quick' | 'Dice & Wheel' | 'Slots & Loto';
+  category: 'HOT' | 'CARDS' | 'SLOTS' | 'SOCIAL';
   gradient: string;
   icon: string;
+  image: string;
   badge?: string;
 }
 
 export const ALL_GAMES: GameItem[] = [
-  { slug: 'rummy', title: 'Rummy', category: 'Card', gradient: 'from-emerald-600 to-teal-900', icon: '🃏', badge: 'HOT' },
-  { slug: 'teen-patti', title: 'Teen Patti', category: 'Card', gradient: 'from-rose-600 to-purple-900', icon: '♠️', badge: 'TOP' },
-  { slug: '7-up-down', title: '7 Up Down', category: 'Dice & Wheel', gradient: 'from-amber-500 to-orange-800', icon: '🎲' },
-  { slug: 'jhandi-munda', title: 'Jhandi Munda', category: 'Dice & Wheel', gradient: 'from-red-600 to-rose-900', icon: '🚩', badge: 'HOT' },
-  { slug: 'baccarat', title: 'Baccarat', category: 'Card', gradient: 'from-indigo-600 to-blue-950', icon: '🂡', badge: 'NEW' },
-  { slug: 'wingo-lottery', title: 'Wingo Lottery', category: 'Slots & Loto', gradient: 'from-fuchsia-600 to-purple-950', icon: '🎱', badge: 'LIVE' },
-  { slug: 'andar-bahar', title: 'Andar Bahar', category: 'Card', gradient: 'from-cyan-600 to-blue-900', icon: '🎴' },
-  { slug: 'dragon-vs-tiger', title: 'Dragon vs Tiger', category: 'Quick', gradient: 'from-orange-600 to-red-950', icon: '🐉', badge: 'FAST' },
-  { slug: 'horse-racing', title: 'Horse Racing', category: 'Quick', gradient: 'from-lime-600 to-green-900', icon: '🏇' },
-  { slug: 'fruit-party', title: 'Fruit Party', category: 'Slots & Loto', gradient: 'from-pink-500 to-rose-900', icon: '🍒' },
-  { slug: 'lucky-loto', title: 'Lucky Loto', category: 'Slots & Loto', gradient: 'from-violet-600 to-indigo-950', icon: '🍀', badge: 'JACKPOT' },
-  { slug: 'red-vs-black', title: 'Red vs Black', category: 'Quick', gradient: 'from-slate-600 to-red-900', icon: '🔴' },
-  { slug: 'aviator', title: 'Aviator', category: 'Quick', gradient: 'from-sky-600 via-indigo-800 to-slate-950', icon: '✈️', badge: 'NEW' },
-  { slug: 'mines', title: 'Mines', category: 'Slots & Loto', gradient: 'from-emerald-600 via-teal-900 to-slate-950', icon: '💎', badge: 'NEW' },
+  { slug: 'teen-patti', title: 'Teen Patti', category: 'CARDS', gradient: 'from-amber-700 to-purple-950', icon: '♠️', image: '/images/games/teen-patti.png', badge: 'HOT' },
+  { slug: 'dragon-vs-tiger', title: 'Dragon Tiger', category: 'HOT', gradient: 'from-orange-700 to-red-950', icon: '🐉', image: '/images/games/dragon-tiger.png', badge: 'HOT' },
+  { slug: '7-up-down', title: '7 Up Down', category: 'SOCIAL', gradient: 'from-sky-700 to-indigo-950', icon: '🎲', image: '/images/games/7-up-down.png' },
+  { slug: 'andar-bahar', title: 'Andar Bahar', category: 'CARDS', gradient: 'from-emerald-700 to-teal-950', icon: '🎴', image: '/images/games/andar-bahar.png' },
+  { slug: 'aviator', title: 'Aviator', category: 'HOT', gradient: 'from-indigo-700 to-slate-950', icon: '✈️', image: '/images/games/aviator.png', badge: 'NEW' },
+  { slug: 'mines', title: 'Mines', category: 'SLOTS', gradient: 'from-cyan-700 to-slate-950', icon: '💎', image: '/images/games/mines.png', badge: 'NEW' },
+  { slug: 'rummy', title: 'Rummy', category: 'CARDS', gradient: 'from-purple-700 to-slate-950', icon: '🃏', image: '/images/games/rummy.png', badge: 'HOT' },
+  { slug: 'baccarat', title: 'Baccarat', category: 'CARDS', gradient: 'from-blue-700 to-indigo-950', icon: '🂡', image: '/images/games/baccarat.png' },
+  { slug: 'wingo-lottery', title: 'Wingo Lottery', category: 'SLOTS', gradient: 'from-fuchsia-700 to-purple-950', icon: '🎱', image: '/images/games/wingo-lottery.png', badge: 'LIVE' },
+  { slug: 'fruit-party', title: 'Fruit Party', category: 'SLOTS', gradient: 'from-pink-600 to-rose-950', icon: '🍒', image: '/images/games/fruit-party.png' },
+  { slug: 'horse-racing', title: 'Horse Racing', category: 'SOCIAL', gradient: 'from-lime-700 to-emerald-950', icon: '🏇', image: '/images/games/horse-racing.png' },
+  { slug: 'jhandi-munda', title: 'Jhandi Munda', category: 'SOCIAL', gradient: 'from-red-700 to-rose-950', icon: '🚩', image: '/images/games/jhandi-munda.png' },
+  { slug: 'lucky-loto', title: 'Lucky Loto', category: 'SLOTS', gradient: 'from-violet-700 to-indigo-950', icon: '🍀', image: '/images/games/lucky-loto.png', badge: 'JACKPOT' },
+  { slug: 'red-vs-black', title: 'Red vs Black', category: 'HOT', gradient: 'from-slate-700 to-red-950', icon: '🔴', image: '/images/games/red-vs-black.png' },
 ];
