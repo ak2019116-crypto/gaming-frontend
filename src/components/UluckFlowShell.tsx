@@ -1,313 +1,218 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
-  Bell,
-  Gift,
-  Headphones,
-  HelpCircle,
-  MessageSquare,
   Plus,
   Settings,
+  Gift,
+  Flame,
+  Spade,
   Sparkles,
+  Users,
+  Home,
+  Crown,
+  Landmark,
   Trophy,
-  X,
+  Mail,
+  Calendar,
+  Megaphone,
+  Headphones,
 } from 'lucide-react';
 import VirtualCoinsNotice from '@/components/VirtualCoinsNotice';
-import { ALL_GAMES } from '@/lib/games-data';
-import { DEFAULT_COINS_BALANCE, formatCoins } from '@/lib/coins';
+import { ALL_GAMES, type GameItem } from '@/lib/games-data';
 import { loadSessionUser } from '@/lib/session';
+import { DEFAULT_COINS_BALANCE, formatCoins } from '@/lib/coins';
 
-type PopupStep = 'none' | 'bulletin' | 'bind' | 'starter';
+type TabKey = 'HOME' | 'HOT' | 'CARDS' | 'SLOTS' | 'SOCIAL';
 
-const POPUP_SKIP_KEY = 'uluck_hide_popups_day';
+const TABS: { key: TabKey; label: string; icon: typeof Home }[] = [
+  { key: 'HOME', label: 'HOME', icon: Home },
+  { key: 'HOT', label: 'HOT', icon: Flame },
+  { key: 'CARDS', label: 'CARDS', icon: Spade },
+  { key: 'SLOTS', label: 'SLOTS', icon: Sparkles },
+  { key: 'SOCIAL', label: 'SOCIAL', icon: Users },
+];
 
 export default function UluckFlowShell() {
+  const [activeTab, setActiveTab] = useState<TabKey>('HOME');
   const user = useMemo(() => loadSessionUser(), []);
-  const [phase, setPhase] = useState<'splash' | 'lobby'>('splash');
-  const [progress, setProgress] = useState(0);
-  const [popup, setPopup] = useState<PopupStep>('none');
-  const [hideToday, setHideToday] = useState(false);
-  const [activeTab, setActiveTab] = useState<'home' | 'hot' | 'social' | 'slots'>('home');
 
-  useEffect(() => {
-    const startHold = window.setTimeout(() => {
-      const startTime = performance.now();
-      const duration = 1300;
-
-      const tick = (now: number) => {
-        const pct = Math.min(100, Math.round(((now - startTime) / duration) * 100));
-        setProgress(pct);
-        if (pct < 100) {
-          requestAnimationFrame(tick);
-        } else {
-          window.setTimeout(() => {
-            setPhase('lobby');
-            const today = new Date().toISOString().slice(0, 10);
-            if (window.localStorage.getItem(POPUP_SKIP_KEY) !== today) {
-              setPopup('bulletin');
-            }
-          }, 200);
-        }
-      };
-
-      requestAnimationFrame(tick);
-    }, 2000);
-
-    return () => window.clearTimeout(startHold);
-  }, []);
-
-  const visibleGames = useMemo(() => {
-    if (activeTab === 'hot') return ALL_GAMES.filter((g) => g.badge === 'HOT' || g.badge === 'TOP');
-    if (activeTab === 'social') return ALL_GAMES.filter((g) => g.category === 'Card');
-    if (activeTab === 'slots') return ALL_GAMES.filter((g) => g.category === 'Slots & Loto');
-    return ALL_GAMES;
+  const filteredGames = useMemo(() => {
+    if (activeTab === 'HOME') return ALL_GAMES;
+    return ALL_GAMES.filter((g) => g.category === activeTab);
   }, [activeTab]);
 
-  const rowOne = visibleGames.filter((_, idx) => idx % 2 === 0);
-  const rowTwo = visibleGames.filter((_, idx) => idx % 2 === 1);
-
-  function closePopup(next: PopupStep) {
-    if (hideToday) {
-      window.localStorage.setItem(POPUP_SKIP_KEY, new Date().toISOString().slice(0, 10));
-    }
-    setPopup(next);
-  }
-
-  if (phase === 'splash') {
-    return (
-      <div className="h-[100dvh] w-full relative overflow-hidden bg-gradient-to-b from-purple-700 via-fuchsia-900 to-[#0d0720] flex flex-col items-center justify-between p-6 text-white select-none">
-        <div className="mt-6 bg-purple-950/90 border-2 border-amber-300 rounded-2xl px-7 py-4 shadow-2xl text-center">
-          <p className="text-3xl font-black tracking-wider text-amber-300">U LUCK</p>
-          <p className="text-xs text-purple-100 mt-0.5">Free Social Gaming Lounge</p>
-        </div>
-
-        <div className="w-full max-w-xl space-y-2 z-10">
-          <p className="text-center text-xs text-purple-100">
-            Loading U Luck lobby assets...
-          </p>
-          <div className="w-full h-5 rounded-full bg-black/55 border-2 border-amber-300 p-0.5 overflow-hidden">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-500 transition-all duration-100"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-          <p className="text-center text-xs font-black text-amber-200">{progress}%</p>
-          <VirtualCoinsNotice className="text-center" />
-        </div>
-      </div>
-    );
-  }
+  const balanceCoins = user?.balanceCoins ?? DEFAULT_COINS_BALANCE;
 
   return (
-    <div className="h-[100dvh] w-full relative bg-[radial-gradient(circle_at_top,#4c1d95_0%,#221054_52%,#0c071f_100%)] text-white flex flex-col justify-between overflow-hidden select-none">
-      {/* Top Bar */}
-      <header className="flex items-center justify-between gap-2 px-3 py-1.5 bg-black/65 backdrop-blur-sm border-b border-amber-400/35 shrink-0 z-10">
+    <div className="min-h-screen w-full bg-[radial-gradient(circle_at_top,#4c1d95_0%,#241152_55%,#0e0824_100%)] text-white flex flex-col justify-between select-none">
+      {/* Top Header */}
+      <header className="flex items-center justify-between gap-2 px-3 py-2 bg-gradient-to-r from-[#1b1140] via-[#34186b] to-[#1b1140] border-b-2 border-amber-400/60">
         <Link href="/settings" className="flex items-center gap-2 shrink-0">
-          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-amber-300 to-purple-600 flex items-center justify-center text-base font-black">
-            {user?.avatar || '👑'}
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-300 via-yellow-500 to-amber-700 p-[2px] shadow">
+            <div className="w-full h-full rounded-[10px] bg-[#1a103c] flex items-center justify-center font-black text-sm">
+              {user?.avatar || '👑'}
+            </div>
           </div>
           <div className="leading-tight">
-            <p className="text-xs font-extrabold">{user?.username || 'GuestPlayer'}</p>
-            <p className="text-[10px] text-amber-200/85">ID: {user?.uid || '23647736'}</p>
+            <p className="text-xs font-black tracking-wide truncate max-w-[120px]">
+              {user?.username || 'GuestPlayer'}
+            </p>
+            <p className="text-[10px] text-amber-300 font-semibold">
+              ID: {user?.uid || '23647736'}
+            </p>
           </div>
         </Link>
 
-        <div className="flex items-center gap-2 bg-purple-950/90 border border-amber-400/45 rounded-full pl-3 pr-1 py-0.5">
-          <span className="text-xs font-black text-amber-300">
-            {formatCoins(user?.balanceCoins ?? DEFAULT_COINS_BALANCE)}
-          </span>
+        <div className="flex flex-col items-center">
+          <div className="flex items-center gap-2 bg-[#120b29] border-2 border-amber-400/80 rounded-full px-3 py-1 shadow-inner">
+            <span className="text-xs sm:text-sm font-black text-amber-300">
+              {formatCoins(balanceCoins)}
+            </span>
+            <Link
+              href="/wallet"
+              className="w-5 h-5 rounded-full bg-gradient-to-b from-amber-300 to-amber-600 text-slate-950 flex items-center justify-center"
+              aria-label="Open Wallet"
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[3]" />
+            </Link>
+          </div>
           <Link
             href="/wallet"
-            className="bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-black px-2.5 py-1 rounded-full flex items-center gap-0.5"
+            className="mt-0.5 text-[9px] font-black tracking-wider bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full"
           >
-            <Plus className="w-3 h-3" /> GET COINS
+            GET COINS
           </Link>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => setPopup('bulletin')}
-            className="px-2 py-1 rounded-lg bg-white/15 text-[10px] font-bold flex items-center gap-1"
-          >
-            <Gift className="w-3.5 h-3.5 text-amber-300" /> Bonus
-          </button>
-          <Link href="/messages" className="p-1.5 rounded-lg bg-white/15 relative" aria-label="Support">
-            <Headphones className="w-4 h-4 text-amber-200" />
-            <Bell className="w-2 h-2 text-amber-400 absolute top-0.5 right-0.5" />
+        <div className="hidden md:flex items-center">
+          <div className="px-5 py-1 rounded-full bg-gradient-to-b from-amber-300 via-yellow-500 to-amber-700 border-2 border-amber-100 shadow-lg">
+            <span className="text-sm font-black tracking-widest text-slate-950">U LUCK</span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <Link href="/events" className="flex flex-col items-center text-[9px] font-bold text-amber-100">
+            <Gift className="w-4 h-4 text-amber-300" />
+            <span>GIFT</span>
           </Link>
-          <Link href="/settings" className="p-1.5 rounded-lg bg-white/15" aria-label="Settings">
-            <Settings className="w-4 h-4 text-amber-200" />
+          <Link href="/messages" className="flex flex-col items-center text-[9px] font-bold text-amber-100">
+            <Headphones className="w-4 h-4 text-amber-300" />
+            <span>SUPPORT</span>
+          </Link>
+          <Link href="/settings" className="flex flex-col items-center text-[9px] font-bold text-amber-100">
+            <Settings className="w-4 h-4 text-amber-300" />
+            <span>SETTINGS</span>
           </Link>
         </div>
       </header>
 
-      {/* Main Landscape Content */}
-      <main className="flex-1 min-h-0 flex items-stretch gap-2.5 px-2.5 py-2 overflow-hidden z-10">
-        {/* Left Category Rail */}
-        <aside className="flex flex-col justify-around items-center w-14 bg-purple-950/80 border border-amber-400/30 rounded-2xl py-1 shrink-0">
-          {(
-            [
-              ['home', 'Home'],
-              ['hot', 'Hot'],
-              ['social', 'Cards'],
-              ['slots', 'Loto'],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setActiveTab(key)}
-              className={`w-11 py-1.5 rounded-xl text-[10px] font-extrabold transition ${
-                activeTab === key
-                  ? 'bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950'
-                  : 'text-purple-100 hover:bg-white/10'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+      {/* Body: Left Rail + Game Grid */}
+      <main className="flex-1 flex gap-3 p-3 max-w-7xl w-full mx-auto">
+        <aside className="w-24 sm:w-28 shrink-0 flex flex-col justify-between gap-2">
+          <div className="flex flex-col gap-1.5">
+            {TABS.map(({ key, label, icon: Icon }) => {
+              const active = activeTab === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setActiveTab(key)}
+                  className={`flex items-center gap-2 px-2.5 py-2.5 rounded-xl font-black text-xs border transition ${
+                    active
+                      ? 'bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-600 text-slate-950 border-amber-100 shadow-md'
+                      : 'bg-[#1b1240]/90 text-amber-100 border-amber-400/25 hover:border-amber-400/60'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <Link
+            href="/wallet"
+            className="rounded-2xl bg-gradient-to-b from-amber-500/30 to-purple-950 border-2 border-amber-400/60 p-2 text-center shadow-lg"
+          >
+            <Gift className="w-7 h-7 text-amber-300 mx-auto" />
+            <p className="text-[10px] font-black text-amber-200 mt-1">INVITE BONUS</p>
+          </Link>
         </aside>
 
-        {/* 2-Row Game Grid */}
-        <section className="flex-1 min-w-0 flex flex-col justify-center gap-2 overflow-x-auto">
-          <div className="flex gap-2 min-w-max">
-            {rowOne.map((game) => (
-              <Link
-                key={game.slug}
-                href={`/games/${game.slug}`}
-                className={`relative w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-gradient-to-br ${game.gradient} border-2 border-amber-300/60 p-2 flex flex-col items-center justify-between shadow-xl shrink-0`}
-              >
-                {game.badge && (
-                  <span className="absolute -top-1.5 -left-1.5 bg-rose-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded">
-                    {game.badge}
-                  </span>
-                )}
-                <span className="text-3xl mt-1">{game.icon}</span>
-                <span className="w-full text-center text-[10px] font-black bg-black/55 rounded-lg py-1 truncate px-1">
-                  {game.title}
-                </span>
-              </Link>
-            ))}
-          </div>
-
-          <div className="flex gap-2 min-w-max">
-            {rowTwo.map((game) => (
-              <Link
-                key={game.slug}
-                href={`/games/${game.slug}`}
-                className={`relative w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-gradient-to-br ${game.gradient} border-2 border-amber-300/60 p-2 flex flex-col items-center justify-between shadow-xl shrink-0`}
-              >
-                {game.badge && (
-                  <span className="absolute -top-1.5 -left-1.5 bg-amber-400 text-slate-950 text-[9px] font-black px-1.5 py-0.5 rounded">
-                    {game.badge}
-                  </span>
-                )}
-                <span className="text-3xl mt-1">{game.icon}</span>
-                <span className="w-full text-center text-[10px] font-black bg-black/55 rounded-lg py-1 truncate px-1">
-                  {game.title}
-                </span>
-              </Link>
-            ))}
-          </div>
+        <section className="flex-1 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 auto-rows-fr">
+          {filteredGames.map((game) => (
+            <GameCard key={game.slug} game={game} />
+          ))}
         </section>
       </main>
 
       {/* Bottom Dock */}
-      <footer className="flex items-center justify-between gap-2 px-3 py-1.5 bg-gradient-to-r from-purple-950/95 via-indigo-950/95 to-purple-950/95 border-t border-amber-400/35 shrink-0 z-10">
-        <div className="flex items-center gap-3 text-[10px] font-bold text-purple-100">
-          <Link href="/events" className="flex items-center gap-1 hover:text-amber-300">
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Events
+      <footer className="px-3 pb-2 pt-1 bg-[#0b071d]/95 border-t border-amber-400/30">
+        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-around gap-2 py-1.5 px-3 rounded-2xl bg-gradient-to-r from-emerald-800 via-teal-700 to-emerald-800 border border-amber-300/60 shadow-lg">
+          <Link href="/events" className="flex items-center gap-1 text-[11px] font-black text-amber-100">
+            <Gift className="w-4 h-4 text-amber-300" /> REWARDS
           </Link>
-          <Link href="/messages" className="flex items-center gap-1 hover:text-amber-300">
-            <MessageSquare className="w-3.5 h-3.5 text-amber-300" /> Messages
+          <Link href="/wallet" className="flex items-center gap-1 text-[11px] font-black text-amber-100">
+            <Crown className="w-4 h-4 text-amber-300" /> VIP
           </Link>
-          <Link href="/wallet" className="flex items-center gap-1 hover:text-amber-300">
-            <Trophy className="w-3.5 h-3.5 text-amber-300" /> Wallet
+          <Link href="/wallet" className="flex items-center gap-1 text-[11px] font-black text-amber-100">
+            <Landmark className="w-4 h-4 text-amber-300" /> BANK
           </Link>
-          <button
-            type="button"
-            onClick={() => setPopup('starter')}
-            className="flex items-center gap-1 hover:text-amber-300"
-          >
-            <HelpCircle className="w-3.5 h-3.5 text-amber-300" /> Guide
-          </button>
+          <Link href="/events" className="flex items-center gap-1 text-[11px] font-black text-amber-100">
+            <Trophy className="w-4 h-4 text-amber-300" /> RANKING
+          </Link>
+          <Link href="/messages" className="flex items-center gap-1 text-[11px] font-black text-amber-100">
+            <Mail className="w-4 h-4 text-amber-300" /> MAIL
+          </Link>
+          <Link href="/events" className="flex items-center gap-1 text-[11px] font-black text-amber-100">
+            <Calendar className="w-4 h-4 text-amber-300" /> EVENTS
+          </Link>
+          <Link href="/wallet" className="flex items-center gap-1 text-[11px] font-black text-amber-100">
+            <Megaphone className="w-4 h-4 text-amber-300" /> PROMOTE
+          </Link>
         </div>
-
-        <VirtualCoinsNotice className="hidden sm:block py-0.5 text-[10px]" />
+        <VirtualCoinsNotice className="mt-1.5 text-center text-[10px]" />
       </footer>
+    </div>
+  );
+}
 
-      {/* Dismissible Activity / Bonus Popups */}
-      {popup !== 'none' && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
-          <div className="relative w-full max-w-lg rounded-2xl bg-gradient-to-b from-purple-900 to-indigo-950 border-2 border-amber-400 p-4 space-y-3 shadow-2xl">
-            <button
-              type="button"
-              onClick={() => closePopup('none')}
-              aria-label="Close popup"
-              className="absolute top-3 right-3 w-8 h-8 rounded-full bg-rose-600 text-white flex items-center justify-center"
-            >
-              <X className="w-4 h-4" />
-            </button>
+function GameCard({ game }: { game: GameItem }) {
+  const [imgFailed, setImgFailed] = useState(false);
 
-            <h2 className="text-base font-black text-amber-300">
-              {popup === 'bulletin' && 'U Luck Activity & Free Codes'}
-              {popup === 'bind' && 'Save Guest Profile for Free Coins'}
-              {popup === 'starter' && 'Free Social Starter Pack'}
-            </h2>
+  return (
+    <Link
+      href={`/games/${game.slug}`}
+      className={`group relative rounded-2xl overflow-hidden border-2 border-amber-400/75 bg-gradient-to-br ${game.gradient} shadow-xl flex flex-col justify-end min-h-[148px] hover:scale-[1.02] hover:border-amber-200 transition`}
+    >
+      {!imgFailed && (
+        <img
+          src={game.image}
+          alt={game.title}
+          onError={() => setImgFailed(true)}
+          className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:scale-105 transition"
+        />
+      )}
 
-            <p className="text-xs text-purple-100">
-              {popup === 'bulletin' &&
-                'Claim daily social coins, spin the free wheel, and explore all table modes.'}
-              {popup === 'bind' &&
-                'Keep your guest name and avatar saved locally so your coin refills stay intact.'}
-              {popup === 'starter' &&
-                'Start with virtual coins and refill whenever your balance drops below 100 Coins.'}
-            </p>
-
-            <VirtualCoinsNotice />
-
-            <label className="flex items-center gap-2 text-[11px] text-purple-200 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={hideToday}
-                onChange={(e) => setHideToday(e.target.checked)}
-              />
-              No pop-ups from today
-            </label>
-
-            <div className="flex items-center justify-end gap-2">
-              {popup === 'bulletin' && (
-                <button
-                  type="button"
-                  onClick={() => setPopup('bind')}
-                  className="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs"
-                >
-                  Next Bonus
-                </button>
-              )}
-              {popup === 'bind' && (
-                <button
-                  type="button"
-                  onClick={() => setPopup('starter')}
-                  className="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs"
-                >
-                  Continue
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => closePopup('none')}
-                className="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs"
-              >
-                Enter Lobby
-              </button>
-            </div>
-          </div>
+      {imgFailed && (
+        <div className="absolute inset-0 flex items-center justify-center text-5xl opacity-80">
+          {game.icon}
         </div>
       )}
-    </div>
+
+      {game.badge && (
+        <span className="absolute top-2 left-2 z-10 text-[9px] font-black px-2 py-0.5 rounded bg-gradient-to-r from-rose-600 to-amber-500 text-white shadow">
+          {game.badge}
+        </span>
+      )}
+
+      <div className="relative z-10 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-2.5 py-2 text-center">
+        <span className="text-xs font-black tracking-wide uppercase text-amber-200 drop-shadow">
+          {game.title}
+        </span>
+      </div>
+    </Link>
   );
 }
