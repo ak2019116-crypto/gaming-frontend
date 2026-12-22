@@ -20,4 +20,6 @@ export const ALL_GAMES: GameItem[] = [
   { slug: 'fruit-party', title: 'Fruit Party', category: 'Slots & Loto', gradient: 'from-pink-500 to-rose-900', icon: '🍒' },
   { slug: 'lucky-loto', title: 'Lucky Loto', category: 'Slots & Loto', gradient: 'from-violet-600 to-indigo-950', icon: '🍀', badge: 'JACKPOT' },
   { slug: 'red-vs-black', title: 'Red vs Black', category: 'Quick', gradient: 'from-slate-600 to-red-900', icon: '🔴' },
+  { slug: 'aviator', title: 'Aviator', category: 'Quick', gradient: 'from-sky-600 via-indigo-800 to-slate-950', icon: '✈️', badge: 'NEW' },
+  { slug: 'mines', title: 'Mines', category: 'Slots & Loto', gradient: 'from-emerald-600 via-teal-900 to-slate-950', icon: '💎', badge: 'NEW' },
 ];
