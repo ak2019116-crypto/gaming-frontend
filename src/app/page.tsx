@@ -27,9 +27,13 @@ import { ALL_GAMES, type GameItem } from '@/lib/games-data';
 import { loadSessionUser } from '@/lib/session';
 import { DEFAULT_COINS_BALANCE, formatCoins } from '@/lib/coins';
 
-type CategoryFilter = 'ALL' | 'Card' | 'Quick' | 'Dice & Wheel' | 'Slots & Loto';
+type CategoryFilter = 'ALL' | GameItem['category'];
 
-const SIDE_TABS: { key: CategoryFilter; label: string; icon: typeof Home }[] = [
+const SIDE_TABS: ReadonlyArray<{
+  key: CategoryFilter;
+  label: string;
+  icon: typeof Home;
+}> = [
   { key: 'ALL', label: 'HOME', icon: Home },
   { key: 'Quick', label: 'HOT', icon: Flame },
   { key: 'Card', label: 'CARDS', icon: Spade },
@@ -42,7 +46,7 @@ export default function HomeLobby() {
   const [activeTab, setActiveTab] = useState<CategoryFilter>('ALL');
   const user = useMemo(() => loadSessionUser(), []);
 
-  const filteredGames = useMemo(() => {
+  const filteredGames = useMemo<GameItem[]>(() => {
     if (activeTab === 'ALL') return ALL_GAMES;
     return ALL_GAMES.filter((g) => g.category === activeTab);
   }, [activeTab]);
