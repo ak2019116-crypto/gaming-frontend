@@ -19,23 +19,30 @@ import { ALL_GAMES } from '@/lib/games-data';
 import { loadSessionUser } from '@/lib/session';
 import { DEFAULT_COINS_BALANCE, formatCoins } from '@/lib/coins';
 
+const EXTRA_SLUGS = new Set(['lucky-loto', 'red-vs-black']);
+
 export default function HomeLobby() {
   const [showRules, setShowRules] = useState(false);
+  const [filter, setFilter] = useState<'all' | 'new'>('all');
   const user = useMemo(() => loadSessionUser(), []);
 
   const { rowOne, rowTwo, extraTiles } = useMemo(() => {
-    const main = ALL_GAMES.filter(
-      (g) => g.slug !== 'lucky-loto' && g.slug !== 'red-vs-black'
-    );
-    const extras = ALL_GAMES.filter(
-      (g) => g.slug === 'lucky-loto' || g.slug === 'red-vs-black'
-    );
+    const filtered =
+      filter === 'new'
+        ? ALL_GAMES.filter(
+            (g) => g.slug === 'aviator' || g.slug === 'mines' || g.badge === 'NEW'
+          )
+        : ALL_GAMES;
+
+    const main = filtered.filter((g) => !EXTRA_SLUGS.has(g.slug));
+    const extras = ALL_GAMES.filter((g) => EXTRA_SLUGS.has(g.slug));
+
     return {
       rowOne: main.filter((_, i) => i % 2 === 0),
       rowTwo: main.filter((_, i) => i % 2 === 1),
       extraTiles: extras,
     };
-  }, []);
+  }, [filter]);
 
   const balanceCoins = user?.balanceCoins ?? DEFAULT_COINS_BALANCE;
 
@@ -72,6 +79,17 @@ export default function HomeLobby() {
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => setFilter((f) => (f === 'all' ? 'new' : 'all'))}
+            className={`text-[10px] font-bold px-2 py-1 rounded-md border ${
+              filter === 'new'
+                ? 'bg-amber-400 text-slate-950 border-amber-300'
+                : 'bg-white/10 text-amber-200 border-white/15'
+            }`}
+          >
+            {filter === 'new' ? 'NEW: ON' : 'NEW'}
+          </button>
           <button
             type="button"
             onClick={() => setShowRules(true)}
@@ -206,14 +224,17 @@ export default function HomeLobby() {
 }
 
 function GameTile({ game }: { game: (typeof ALL_GAMES)[number] }) {
+  const isNew = game.slug === 'aviator' || game.slug === 'mines';
+  const badgeLabel = game.badge || (isNew ? 'NEW' : undefined);
+
   return (
     <Link
       href={`/games/${game.slug}`}
       className={`relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl bg-gradient-to-br ${game.gradient} border border-white/15 p-2 flex flex-col items-center justify-between shadow-lg hover:scale-[1.03] transition shrink-0`}
     >
-      {game.badge && (
+      {badgeLabel && (
         <span className="absolute -top-1 -left-1 text-[8px] font-black px-1.5 py-0.5 rounded bg-rose-600 text-white">
-          {game.badge}
+          {badgeLabel}
         </span>
       )}
       <span className="text-3xl leading-none mt-1">{game.icon}</span>
