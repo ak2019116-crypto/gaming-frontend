@@ -1,56 +1,91 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import LivePlayersBar from './LivePlayersBar';
+import Link from 'next/link';
+import VirtualCoinsNotice from '@/components/VirtualCoinsNotice';
 import { useGameTable } from '@/hooks/useGameTable';
-import { formatPkr } from '@/lib/bot-lobby';
+import { formatCoins } from '@/lib/coins';
 
-const HORSES = ['1', '2', '3', '4'];
+const CHOICES = ['lane-1', 'lane-2', 'lane-3'];
 
 export default function HorseRacingGame() {
-  const choices = useMemo(() => HORSES, []);
-  const { players, walletPkr, resetTable, applyRoundResult } = useGameTable('horse-racing', choices);
-  const [betPkr, setBetPkr] = useState(500);
-  const [winner, setWinner] = useState<string | null>(null);
+  const choices = useMemo(() => CHOICES, []);
+  const { walletPkr: coins, applyRoundResult } = useGameTable('horse-racing', choices);
 
-  function startRace(horse: string) {
-    if (walletPkr < betPkr) return;
-    const winHorse = HORSES[Math.floor(Math.random() * HORSES.length)];
-    const { payoutPkr } = applyRoundResult(betPkr, horse, winHorse, 3.4);
-    setWinner(`Horse #${winHorse} won · ${payoutPkr > 0 ? `+${formatPkr(payoutPkr)}` : `-${formatPkr(betPkr)}`}`);
+  const [pick, setPick] = useState<'lane-1' | 'lane-2' | 'lane-3'>('lane-1');
+  const [betCoins, setBetCoins] = useState<number>(500);
+  const [msg, setMsg] = useState<string>('Pick a horse lane to start race');
+
+  function startRace() {
+    if (coins < betCoins) {
+      setMsg('Not enough virtual coins. Refill in Wallet.');
+      return;
+    }
+
+    const winner = choices[Math.floor(Math.random() * choices.length)] as 'lane-1' | 'lane-2' | 'lane-3';
+    const { payoutCoins } = applyRoundResult(betCoins, pick, winner, 2.7);
+
+    setMsg(
+      `Winner: ${winner.toUpperCase()} · ${
+        payoutCoins > 0 ? `+${formatCoins(payoutCoins)}` : `-${formatCoins(betCoins)}`
+      }`
+    );
   }
 
   return (
-    <div className="space-y-4 max-w-2xl mx-auto p-3 text-white">
-      <div className="flex justify-between items-center bg-[#14173a] border border-lime-500/25 rounded-2xl p-3">
-        <h2 className="font-extrabold text-base">Horse Racing</h2>
-        <span className="text-sm font-black text-amber-300">{formatPkr(walletPkr)}</span>
+    <div className="min-h-screen bg-[#120a2e] text-white p-4 flex flex-col justify-between max-w-2xl mx-auto">
+      <div className="flex items-center justify-between">
+        <h1 className="text-lg font-black text-amber-300">Horse Racing</h1>
+        <Link href="/" className="text-xs font-bold text-amber-200 underline">
+          Lobby
+        </Link>
       </div>
 
-      <div className="flex gap-2 justify-center">
-        {[200, 500, 1000, 2000].map((amt) => (
-          <button
-            key={amt}
-            type="button"
-            onClick={() => setBetPkr(amt)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-extrabold ${
-              betPkr === amt ? 'bg-amber-400 text-slate-950' : 'bg-white/10'
-            }`}
-          >
-            Rs. {amt}
-          </button>
-        ))}
+      <div className="my-6 bg-[#1e124a] border border-amber-400/40 rounded-2xl p-5 space-y-4 text-center">
+        <p className="text-sm font-bold text-amber-200">{msg}</p>
+
+        <div className="grid grid-cols-3 gap-2">
+          {(['lane-1', 'lane-2', 'lane-3'] as const).map((lane) => (
+            <button
+              key={lane}
+              type="button"
+              onClick={() => setPick(lane)}
+              className={`py-3.5 rounded-xl font-black uppercase border-2 text-xs ${
+                pick === lane
+                  ? 'bg-amber-400 text-slate-950 border-white'
+                  : 'bg-purple-950 text-purple-100 border-amber-400/30'
+              }`}
+            >
+              {lane}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center justify-center gap-2">
+          {[100, 500, 1000, 2000].map((amt) => (
+            <button
+              key={amt}
+              type="button"
+              onClick={() => setBetCoins(amt)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-black ${
+                betCoins === amt ? 'bg-emerald-400 text-slate-950' : 'bg-white/10'
+              }`}
+            >
+              {amt}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={startRace}
+          className="w-full py-3 rounded-xl bg-emerald-500 text-slate-950 font-black text-sm"
+        >
+          RACE · {formatCoins(coins)}
+        </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
-        {HORSES.map((h) => (
-          <button key={h} type="button" onClick={() => startRace(h)} className="py-3.5 rounded-xl bg-lime-700 font-black text-xs">
-            🏇 HORSE #{h} (3.4x)
-          </button>
-        ))}
-      </div>
-      {winner && <p className="text-center text-xs font-bold text-amber-300">{winner}</p>}
-      <LivePlayersBar players={players} onShuffle={resetTable} />
+      <VirtualCoinsNotice className="text-center" />
     </div>
   );
 }
